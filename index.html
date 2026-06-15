@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taddaeus Finance - Sara Ávila Hernández</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2D1B3D 0%, #1A0F24 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5B3A7A 0%, #3D2359 100%);
+            border-radius: 25px;
+            padding: 20px 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid #E8D5B7;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 55px;
+            background: #E8D5B7;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        .header h1 {
+            color: #E8D5B7;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+
+        .header h1 small {
+            color: #C7A84D;
+            font-size: 14px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .header p {
+            color: #E8D5B7;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 6px solid #C7A84D;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            color: #5B3A7A;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .card .amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2D1B3D;
+        }
+
+        .card .amount::before {
+            content: "Q";
+            margin-right: 4px;
+            font-size: 24px;
+        }
+
+        .card .detail {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 25px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #5B3A7A;
+            border-bottom: 3px solid #C7A84D;
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+            font-size: 24px;
+            display: inline-block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        input, select, button {
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid #E8E0D5;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #C7A84D;
+            box-shadow: 0 0 0 3px rgba(199, 168, 77, 0.1);
+        }
+
+        button {
+            background: #5B3A7A;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #7B4A9E;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-gold {
+            background: #C7A84D;
+            color: #2D1B3D;
+        }
+
+        .btn-gold:hover {
+            background: #D4B85C;
+        }
+
+        .btn-danger {
+            background: #DC3545;
+        }
+
+        .btn-success {
+            background: #28A745;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #F0EBE0;
+        }
+
+        th {
+            background: #F5F0E8;
+            color: #5B3A7A;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #FAF8F4;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        canvas {
+            max-height: 320px;
+        }
+
+        .tab {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #E8E0D5;
+        }
+
+        .tab button {
+            background: none;
+            color: #5B3A7A;
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .tab button.active {
+            background: #5B3A7A;
+            color: white;
+            border-bottom: 3px solid #C7A84D;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #F5F0E8 0%, #FFF9F0 100%);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #C7A84D;
+        }
+
+        @media (max-width: 768px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card-config {
+            background: #F5F0E8;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .difference-box {
+            background: #FFF3CD;
+            border: 1px solid #C7A84D;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .backup-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .backup-card {
+            background: #F5F0E8;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .backup-card h3 {
+            margin: 15px 0;
+            color: #5B3A7A;
+        }
+
+        .backup-icon {
+            font-size: 48px;
+        }
+
+        progress {
+            width: 100%;
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        progress::-webkit-progress-bar {
+            background-color: #E8E0D5;
+            border-radius: 10px;
+        }
+
+        progress::-webkit-progress-value {
+            background-color: #28A745;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 700px) {
+            .backup-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">🦷</div>
+        <div class="header-text">
+            <h1>TADDAEUS CLINIC DENTAL</h1>
+            <small>Sara Ávila Hernández | Sistema Financiero Personalizado</small>
+            <p>💰 Control total de finanzas en Quetzales (Q)</p>
+        </div>
+    </div>
+
+    <div class="summary-cards" id="summaryCards"></div>
+
+    <div class="section">
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'movements')">📝 Registrar</button>
+            <button class="tablinks" onclick="openTab(event, 'cards')">💳 Tarjetas</button>
+            <button class="tablinks" onclick="openTab(event, 'budget')">🎯 Presupuesto</button>
+            <button class="tablinks" onclick="openTab(event, 'fixed')">🏠 Gastos Fijos</button>
+            <button class="tablinks" onclick="openTab(event, 'reports')">📊 Reportes</button>
+            <button class="tablinks" onclick="openTab(event, 'history')">📜 Historial</button>
+            <button class="tablinks" onclick="openTab(event, 'loans')">🏦 Préstamos</button>
+            <button class="tablinks" onclick="openTab(event, 'banks')">🏛️ Bancos</button>
+            <button class="tablinks" onclick="openTab(event, 'backup')">💾 Backup</button>
+        </div>
+
+        <!-- Registrar Movimiento -->
+        <div id="movements" class="tabcontent" style="display:block;">
+            <div class="info-box">
+                💡 <strong>Registro en Quetzales (Q)</strong> — Selecciona si es gasto personal (Sara) o de la clínica Taddaeus
+            </div>
+            <h2>➕ Nuevo Movimiento</h2>
+            <div class="form-grid">
+                <select id="movEntity">
+                    <option value="sara">👩‍⚕️ Sara (Personal)</option>
+                    <option value="clinica">🏥 Clínica Taddaeus</option>
+                </select>
+                <select id="movType">
+                    <option value="income">💰 Ingreso</option>
+                    <option value="expense">💸 Gasto</option>
+                </select>
+                <select id="category">
+                    <option value="servicios">⭐ Servicios (Ingreso diario)</option>
+                    <option value="comida">🍔 Comida</option>
+                    <option value="transporte">🚗 Transporte</option>
+                    <option value="entretenimiento">🎬 Entretenimiento</option>
+                    <option value="salud">🏥 Salud</option>
+                    <option value="educacion">📚 Educación</option>
+                    <option value="insumos">🦷 Insumos Dentales</option>
+                    <option value="renta">🏢 Renta Local</option>
+                    <option value="nomina">👥 Nómina</option>
+                    <option value="publicidad">📢 Publicidad</option>
+                    <option value="servicios_basicos">💡 Servicios (luz, agua)</option>
+                    <option value="equipo">🔧 Equipo Dental</option>
+                    <option value="otro">📌 Otro</option>
+                </select>
+                <input type="text" id="subcategory" placeholder="Descripción">
+                <input type="number" id="amount" placeholder="Monto en Q" step="0.01">
+                <select id="paymentMethod">
+                    <option value="efectivo">💵 Efectivo</option>
+                    <option value="tarjeta_principal">💳 Tarjeta Principal</option>
+                    <option value="tarjeta_secundaria">💳 Tarjeta Secundaria</option>
+                </select>
+                <input type="date" id="date">
+                <button onclick="addMovement()">✅ Registrar</button>
+            </div>
+        </div>
+
+        <!-- Tarjetas -->
+        <div id="cards" class="tabcontent" style="display:none;">
+            <h2>💳 Gestión de Tarjetas</h2>
+            <div id="cardsConfig"></div>
+            <hr style="margin:20px 0">
+            <h3>💰 Registrar Pago a Tarjeta</h3>
+            <div class="form-grid">
+                <select id="cardToPay"></select>
+                <input type="number" id="paymentAmount" placeholder="Monto a pagar en Q">
+                <input type="date" id="paymentDate">
+                <button onclick="recordPayment()">💸 Registrar Pago</button>
+            </div>
+        </div>
+
+        <!-- Presupuesto -->
+        <div id="budget" class="tabcontent" style="display:none;">
+            <div class="info-box">
+                🎯 <strong>Presupuesto en Quetzales</strong> — Establece límites de gasto mensual
+            </div>
+            <h2>🎯 Límites Mensuales</h2>
+            <div id="budgetList"></div>
+            <button onclick="saveBudgets()" class="btn-gold">💾 Guardar Presupuestos</button>
+            <div id="budgetAlerts" class="info-box" style="margin-top:20px; background:#FFF3CD;"></div>
+        </div>
+
+        <!-- Gastos Fijos -->
+        <div id="fixed" class="tabcontent" style="display:none;">
+            <div class="info-box">
+                🏠 <strong>Gastos Fijos Mensuales</strong> — Gastos que se repiten cada mes
+            </div>
+            <h2>📋 Gastos Fijos</h2>
+            <div id="fixedExpensesList"></div>
+            <button onclick="saveFixedExpenses()" class="btn-gold">💾 Guardar</button>
+            <button onclick="applyFixedExpenses()" class="btn-success" style="margin-top:10px;">📅 Aplicar al Mes Actual</button>
+        </div>
+
+        <!-- Reportes -->
+        <div id="reports" class="tabcontent" style="display:none;">
+            <h2>📊 Reportes Financieros</h2>
+            <div class="form-grid">
+                <select id="reportEntity">
+                    <option value="all">📊 Ambos</option>
+                    <option value="sara">👩‍⚕️ Solo Sara</option>
+                    <option value="clinica">🏥 Solo Clínica</option>
+                </select>
+                <input type="month" id="reportMonth">
+                <button onclick="updateReports()">🔄 Actualizar</button>
+            </div>
+            <div class="charts">
+                <canvas id="incomeExpenseChart"></canvas>
+                <canvas id="paymentMethodChart"></canvas>
+            </div>
+            <div id="reportDetails" class="info-box" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- Historial -->
+        <div id="history" class="tabcontent" style="display:none;">
+            <h2>📜 Historial de Movimientos</h2>
+            <div class="form-grid">
+                <select id="historyEntity">
+                    <option value="all">Todos</option>
+                    <option value="sara">Solo Sara</option>
+                    <option value="clinica">Solo Clínica</option>
+                </select>
+                <input type="month" id="historyMonth">
+                <button onclick="renderHistory()">🔍 Buscar</button>
+                <button onclick="exportToCSV()" class="btn-gold">📎 Exportar CSV</button>
+            </div>
+            <div class="table-responsive">
+                <table id="historyTable">
+                    <thead>
+                        <tr><th>Entidad</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th>Monto</th><th>Pago</th><th>Fecha</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Préstamos -->
+        <div id="loans" class="tabcontent" style="display:none;">
+            <h2>🏦 Préstamos y Créditos Bancarios</h2>
+            <div class="info-box">
+                💡 <strong>Gestión de préstamos</strong><br>
+                Registra créditos bancarios, haz abonos y lleva el control de tu deuda.
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap;">
+                <button onclick="showAddLoanForm()" class="btn-gold">➕ Nuevo Préstamo</button>
+                <button onclick="showAddPaymentForm()" class="btn-success">💰 Hacer Abono</button>
+            </div>
+            
+            <div id="loanFormContainer" style="display:none; background: #F5F0E8; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3>📝 Registrar Nuevo Préstamo</h3>
+                <div class="form-grid">
+                    <input type="text" id="loanName" placeholder="Nombre (ej: Banco Industrial)">
+                    <input type="number" id="loanAmount" placeholder="Monto total del préstamo" step="0.01">
+                    <input type="number" id="loanInterest" placeholder="Interés (%) - Opcional" step="0.01">
+                    <input type="date" id="loanDate">
+                    <button onclick="addLoan()" class="btn-success">✅ Guardar</button>
+                    <button onclick="hideLoanForm()" class="btn-danger">❌ Cancelar</button>
+                </div>
+            </div>
+            
+            <div id="paymentFormContainer" style="display:none; background: #F5F0E8; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3>💰 Registrar Abono a Préstamo</h3>
+                <div class="form-grid">
+                    <select id="paymentLoanSelect"></select>
+                    <input type="number" id="paymentAmountLoan" placeholder="Monto a pagar" step="0.01">
+                    <input type="date" id="paymentDateLoan">
+                    <button onclick="addLoanPayment()" class="btn-success">✅ Registrar</button>
+                    <button onclick="hidePaymentForm()" class="btn-danger">❌ Cancelar</button>
+                </div>
+            </div>
+            
+            <h3>📋 Mis Préstamos Activos</h3>
+            <div id="loansList"></div>
+            
+            <div id="loanHistory" style="margin-top: 25px;">
+                <h3>📜 Historial de Abonos</h3>
+                <div id="loanPaymentsList"></div>
+            </div>
+        </div>
+
+        <!-- Bancos y Tarjetas Adicionales -->
+        <div id="banks" class="tabcontent" style="display:none;">
+            <h2>🏛️ Cuentas Bancarias</h2>
+            <div class="info-box">
+                💡 <strong>Control de cuentas bancarias</strong><br>
+                Administra tus cuentas de banco además del efectivo y tarjetas.
+            </div>
+            
+            <button onclick="showAddBankForm()" class="btn-gold" style="margin-bottom: 20px;">➕ Agregar Cuenta Bancaria</button>
+            
+            <div id="bankFormContainer" style="display:none; background: #F5F0E8; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <div class="form-grid">
+                    <input type="text" id="bankName" placeholder="Nombre del banco">
+                    <input type="text" id="bankAccountNumber" placeholder="Número de cuenta (opcional)">
+                    <input type="number" id="bankInitialBalance" placeholder="Saldo inicial" step="0.01">
+                    <button onclick="addBankAccount()" class="btn-success">✅ Guardar</button>
+                    <button onclick="hideBankForm()" class="btn-danger">❌ Cancelar</button>
+                </div>
+            </div>
+            
+            <h3>📊 Mis Cuentas Bancarias</h3>
+            <div id="banksList"></div>
+            
+            <hr style="margin: 25px 0;">
+            
+            <h3>➕ Agregar Tarjeta Adicional</h3>
+            <div class="info-box">
+                💳 Puedes tener múltiples tarjetas de crédito. Agrega todas las que necesites.
+            </div>
+            
+            <div style="background: #F5F0E8; padding: 20px; border-radius: 15px;">
+                <div class="form-grid">
+                    <input type="text" id="newCardName" placeholder="Nombre de la tarjeta (ej: BAC Credomatic)">
+                    <input type="number" id="newCardCutoff" placeholder="Día de corte (1-31)">
+                    <input type="number" id="newCardPayment" placeholder="Día de pago (1-31)">
+                    <button onclick="addCustomCard()" class="btn-gold">➕ Agregar Tarjeta</button>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 25px;">💳 Todas mis Tarjetas</h3>
+            <div id="customCardsList"></div>
+        </div>
+
+        <!-- Backup -->
+        <div id="backup" class="tabcontent" style="display:none;">
+            <h2>💾 Copia de Seguridad</h2>
+            <div class="info-box">
+                🔐 <strong>Respaldo de tus datos</strong><br>
+                Descarga un archivo de seguridad para no perder tu información.
+            </div>
+            
+            <div class="backup-container">
+                <div class="backup-card">
+                    <div class="backup-icon">📥</div>
+                    <h3>Exportar Datos</h3>
+                    <p style="margin-bottom: 20px;">Guarda un archivo con todos tus movimientos, tarjetas y presupuestos.</p>
+                    <button onclick="exportBackup()" class="btn-gold">⬇️ Descargar Backup</button>
+                </div>
+                
+                <div class="backup-card">
+                    <div class="backup-icon">📤</div>
+                    <h3>Importar Datos</h3>
+                    <p style="margin-bottom: 20px;">Restaura desde un archivo de backup previo.</p>
+                    <input type="file" id="importFile" accept=".json" style="margin-bottom: 15px; width: 100%;">
+                    <button onclick="importBackup()" class="btn-success">⬆️ Restaurar Backup</button>
+                </div>
+            </div>
+            
+            <div class="info-box" style="margin-top: 20px; background: #FFF3CD;">
+                💡 <strong>Recomendación:</strong> Descarga un backup cada semana.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ DATA ============
+    let movements = [];
+    let cards = {
+        principal: { name: "Tarjeta Principal", cutoffDate: 15, paymentDueDate: 5, registeredDebt: 0, realDebt: 0, difference: 0 },
+        secundaria: { name: "Tarjeta Secundaria", cutoffDate: 20, paymentDueDate: 10, registeredDebt: 0, realDebt: 0, difference: 0 }
+    };
+    let budgets = {};
+    let fixedExpenses = [];
+    let currentMonth = new Date().toISOString().slice(0,7);
+    
+    // Nuevas variables
+    let loans = [];
+    let bankAccounts = [];
+    let customCards = [];
+
+    // ============ FUNCIONES BASE ============
+    const calculateTotal = (items) => items.reduce((sum, item) => sum + item.amount, 0);
+    const formatQ = (amount) => `Q${amount.toFixed(2)}`;
+    
+    const getMovementsByMonth = (month, entity = 'all') => {
+        let filtered = movements.filter(m => m.date && m.date.startsWith(month));
+        if(entity !== 'all') filtered = filtered.filter(m => m.entity === entity);
+        return filtered;
+    };
+    
+    const getCardDebtFromMovements = (cardKey, month) => {
+        let method = cardKey;
+        let expenses = movements.filter(m => m.type === 'expense' && m.paymentMethod === method && m.date && m.date.startsWith(month));
+        let payments = movements.filter(m => m.type === 'payment' && m.paymentMethod === method && m.date && m.date.startsWith(month));
+        return calculateTotal(expenses) - calculateTotal(payments);
+    };
+
+    // ============ LOAD/SAVE ============
+    const loadData = () => {
+        const saved = localStorage.getItem('taddaeus_movements');
+        if(saved) movements = JSON.parse(saved);
+        const savedCards = localStorage.getItem('taddaeus_cards');
+        if(savedCards) cards = JSON.parse(savedCards);
+        const savedBudgets = localStorage.getItem('taddaeus_budgets');
+        if(savedBudgets) budgets = JSON.parse(savedBudgets);
+        const savedFixed = localStorage.getItem('taddaeus_fixed');
+        if(savedFixed) fixedExpenses = JSON.parse(savedFixed);
+        const savedLoans = localStorage.getItem('taddaeus_loans');
+        if(savedLoans) loans = JSON.parse(savedLoans);
+        const savedBanks = localStorage.getItem('taddaeus_banks');
+        if(savedBanks) bankAccounts = JSON.parse(savedBanks);
+        const savedCustomCards = localStorage.getItem('taddaeus_custom_cards');
+        if(savedCustomCards) customCards = JSON.parse(savedCustomCards);
+        renderAll();
+    };
+
+    const saveAll = () => {
+        localStorage.setItem('taddaeus_movements', JSON.stringify(movements));
+        localStorage.setItem('taddaeus_cards', JSON.stringify(cards));
+        localStorage.setItem('taddaeus_budgets', JSON.stringify(budgets));
+        localStorage.setItem('taddaeus_fixed', JSON.stringify(fixedExpenses));
+        localStorage.setItem('taddaeus_loans', JSON.stringify(loans));
+        localStorage.setItem('taddaeus_banks', JSON.stringify(bankAccounts));
+        localStorage.setItem('taddaeus_custom_cards', JSON.stringify(customCards));
+    };
+
+    // ============ MOVIMIENTOS ============
+    const addMovement = () => {
+        let entity = document.getElementById('movEntity').value;
+        let type = document.getElementById('movType').value;
+        let category = document.getElementById('category').value;
+        let subcategory = document.getElementById('subcategory').value || "Sin descripción";
+        let amount = parseFloat(document.getElementById('amount').value);
+        let paymentMethod = document.getElementById('paymentMethod').value;
+        let date = document.getElementById('date').value;
+        
+        if(isNaN(amount) || amount <= 0) { alert("❌ Ingresa un monto válido"); return; }
+        if(!date) { alert("❌ Selecciona una fecha"); return; }
+        
+        movements.push({
+            id: Date.now(), entity, type, category, subcategory, amount, paymentMethod, date
+        });
+        
+        saveAll();
+        renderAll();
+        
+        document.getElementById('amount').value = '';
+        document.getElementById('subcategory').value = '';
+        document.getElementById('date').value = '';
+        alert("✅ Movimiento registrado");
+    };
+    
+    const deleteMovement = (id) => {
+        if(confirm("¿Eliminar?")) {
+            movements = movements.filter(m => m.id !== id);
+            saveAll();
+            renderAll();
+        }
+    };
+    
+    const editMovement = (id) => {
+        let mov = movements.find(m => m.id === id);
+        if(!mov) return;
+        document.getElementById('movEntity').value = mov.entity;
+        document.getElementById('movType').value = mov.type;
+        document.getElementById('category').value = mov.category;
+        document.getElementById('subcategory').value = mov.subcategory;
+        document.getElementById('amount').value = mov.amount;
+        document.getElementById('paymentMethod').value = mov.paymentMethod;
+        document.getElementById('date').value = mov.date;
+        deleteMovement(id);
+    };
+    
+    // ============ TARJETAS ============
+    const updateCardDebts = () => {
+        for(let key in cards) {
+            cards[key].registeredDebt = Math.max(0, getCardDebtFromMovements(key, currentMonth));
+        }
+        saveAll();
+    };
+    
+    const setRealDebt = (cardKey) => {
+        let realDebt = parseFloat(prompt(`Saldo REAL de ${cards[cardKey].name}:`, cards[cardKey].realDebt || 0));
+        if(!isNaN(realDebt) && realDebt >= 0) {
+            cards[cardKey].realDebt = realDebt;
+            cards[cardKey].difference = realDebt - cards[cardKey].registeredDebt;
+            saveAll();
+            renderAll();
+            if(cards[cardKey].difference !== 0) {
+                if(confirm(`Diferencia de ${formatQ(Math.abs(cards[cardKey].difference))}. ¿Agregar ajuste?`)) {
+                    movements.push({
+                        id: Date.now(), entity: 'clinica', type: cards[cardKey].difference > 0 ? 'expense' : 'income',
+                        category: 'ajuste_tarjeta', subcategory: `Ajuste ${cards[cardKey].name}`,
+                        amount: Math.abs(cards[cardKey].difference),
+                        paymentMethod: cardKey,
+                        date: `${currentMonth}-${cards[cardKey].cutoffDate}`
+                    });
+                    saveAll();
+                    renderAll();
+                }
+            }
+        }
+    };
+    
+    const editCardDates = (cardKey) => {
+        let newCutoff = parseInt(prompt(`Nueva fecha de CORTE:`, cards[cardKey].cutoffDate));
+        let newPayment = parseInt(prompt(`Nueva fecha de PAGO:`, cards[cardKey].paymentDueDate));
+        if(!isNaN(newCutoff) && !isNaN(newPayment) && newCutoff >= 1 && newCutoff <= 31 && newPayment >= 1 && newPayment <= 31) {
+            cards[cardKey].cutoffDate = newCutoff;
+            cards[cardKey].paymentDueDate = newPayment;
+            saveAll();
+            renderAll();
+            alert("✅ Fechas actualizadas");
+        }
+    };
+    
+    const recordPayment = () => {
+        let cardKey = document.getElementById('cardToPay').value;
+        let amount = parseFloat(document.getElementById('paymentAmount').value);
+        let date = document.getElementById('paymentDate').value;
+        if(isNaN(amount) || amount <= 0 || !date) { alert("❌ Datos válidos"); return; }
+        
+        movements.push({
+            id: Date.now(), entity: 'clinica', type: 'payment', category: 'pago_tarjeta',
+            subcategory: `Pago ${cards[cardKey].name}`, amount: amount,
+            paymentMethod: cardKey, date: date
+        });
+        saveAll();
+        renderAll();
+        document.getElementById('paymentAmount').value = '';
+        document.getElementById('paymentDate').value = '';
+        alert("✅ Pago registrado");
+    };
+    
+    // ============ PRESUPUESTO ============
+    const saveBudgets = () => {
+        document.querySelectorAll('.budget-input').forEach(input => {
+            let cat = input.dataset.cat;
+            let val = parseFloat(input.value);
+            if(!isNaN(val)) budgets[cat] = val;
+        });
+        saveAll();
+        checkBudgetAlerts();
+        alert("✅ Presupuestos guardados");
+    };
+    
+    const checkBudgetAlerts = () => {
+        let expenses = {};
+        getMovementsByMonth(currentMonth, 'all').filter(m => m.type === 'expense').forEach(m => {
+            expenses[m.category] = (expenses[m.category] || 0) + m.amount;
+        });
+        
+        let alerts = [];
+        for(let [cat, limit] of Object.entries(budgets)) {
+            let spent = expenses[cat] || 0;
+            if(spent > limit && limit > 0) {
+                alerts.push(`⚠️ ${cat}: ${formatQ(spent)} de ${formatQ(limit)}`);
+            }
+        }
+        
+        document.getElementById('budgetAlerts').innerHTML = alerts.length ? alerts.join('<br>') : "✅ Todo dentro del presupuesto";
+    };
+    
+    // ============ GASTOS FIJOS ============
+    const saveFixedExpenses = () => {
+        fixedExpenses = [];
+        document.querySelectorAll('.fixed-row').forEach(row => {
+            let name = row.querySelector('.fixed-name').value;
+            let amount = parseFloat(row.querySelector('.fixed-amount').value);
+            let entity = row.querySelector('.fixed-entity').value;
+            if(name && amount > 0) fixedExpenses.push({ name, amount, entity });
+        });
+        saveAll();
+        renderFixedExpenses();
+        alert("✅ Gastos fijos guardados");
+    };
+    
+    const applyFixedExpenses = () => {
+        let alreadyApplied = movements.some(m => m.date && m.date.startsWith(currentMonth) && m.category === 'gasto_fijo_auto');
+        if(alreadyApplied && !confirm("¿Aplicar de nuevo?")) return;
+        
+        fixedExpenses.forEach(fixed => {
+            movements.push({
+                id: Date.now() + Math.random(), entity: fixed.entity, type: 'expense',
+                category: 'gasto_fijo_auto', subcategory: fixed.name, amount: fixed.amount,
+                paymentMethod: 'efectivo', date: `${currentMonth}-01`
+            });
+        });
+        saveAll();
+        renderAll();
+        alert("✅ Gastos fijos aplicados");
+    };
+    
+    const addFixedExpenseRow = () => { fixedExpenses.push({ name: "", amount: 0, entity: "clinica" }); renderFixedExpenses(); };
+    const removeFixedExpense = (idx) => { fixedExpenses.splice(idx, 1); renderFixedExpenses(); };
+    
+    // ============ REPORTES ============
+    const updateReports = () => {
+        let entity = document.getElementById('reportEntity').value;
+        let month = document.getElementById('reportMonth').value || currentMonth;
+        let data = getMovementsByMonth(month, entity);
+        
+        let income = data.filter(m => m.type === 'income').reduce((a,b) => a + b.amount, 0);
+        let expense = data.filter(m => m.type === 'expense').reduce((a,b) => a + b.amount, 0);
+        let efectivo = data.filter(m => m.paymentMethod === 'efectivo' && m.type === 'expense').reduce((a,b) => a + b.amount, 0);
+        let tarjeta = data.filter(m => m.paymentMethod !== 'efectivo' && m.type === 'expense').reduce((a,b) => a + b.amount, 0);
+        
+        if(window.incomeChart) window.incomeChart.destroy();
+        if(window.paymentChart) window.paymentChart.destroy();
+        
+        window.incomeChart = new Chart(document.getElementById('incomeExpenseChart'), {
+            type: 'bar',
+            data: { labels: ['Ingresos', 'Gastos'], datasets: [{ label: 'Q', data: [income, expense], backgroundColor: ['#5B3A7A', '#C7A84D'] }] }
+        });
+        
+        window.paymentChart = new Chart(document.getElementById('paymentMethodChart'), {
+            type: 'pie',
+            data: { labels: ['Efectivo', 'Tarjeta'], datasets: [{ data: [efectivo, tarjeta], backgroundColor: ['#5B3A7A', '#C7A84D'] }] }
+        });
+        
+        document.getElementById('reportDetails').innerHTML = `${month} | Ingresos: ${formatQ(income)} | Gastos: ${formatQ(expense)} | Balance: ${formatQ(income - expense)}`;
+    };
+    
+    // ============ HISTORIAL ============
+    const renderHistory = () => {
+        let entity = document.getElementById('historyEntity').value;
+        let month = document.getElementById('historyMonth').value || currentMonth;
+        let data = getMovementsByMonth(month, entity);
+        
+        let html = '';
+        data.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(m => {
+            html += `<tr>
+                <td>${m.entity === 'sara' ? '👩‍⚕️ Sara' : '🏥 Clínica'}</td>
+                <td>${m.type === 'income' ? '💰 Ingreso' : (m.type === 'expense' ? '💸 Gasto' : '💳 Pago')}</td>
+                <td>${m.category}</td>
+                <td>${m.subcategory}</td>
+                <td>${formatQ(m.amount)}</span></td>
+                <td>${m.paymentMethod}</td>
+                <td>${m.date}</span></td>
+                <td><button onclick="editMovement(${m.id})">✏️</button> <button onclick="deleteMovement(${m.id})" class="btn-danger">🗑️</button></span></td>
+            </tr>`;
+        });
+        document.getElementById('historyList').innerHTML = html || '<tr><td colspan="8">Sin movimientos</td></tr>';
+    };
+    
+    const exportToCSV = () => {
+        let entity = document.getElementById('historyEntity').value;
+        let month = document.getElementById('historyMonth').value || currentMonth;
+        let data = getMovementsByMonth(month, entity);
+        let csvRows = [["Entidad","Tipo","Categoría","Descripción","Monto Q","Método","Fecha"]];
+        data.forEach(m => csvRows.push([m.entity, m.type, m.category, m.subcategory, m.amount, m.paymentMethod, m.date]));
+        let link = document.createElement('a');
+        link.href = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(",")).join("\n");
+        link.download = `taddaeus_${month}.csv`;
+        link.click();
+    };
+    
+    // ============ PRÉSTAMOS ============
+    const showAddLoanForm = () => {
+        document.getElementById('loanFormContainer').style.display = 'block';
+        document.getElementById('paymentFormContainer').style.display = 'none';
+    };
+    
+    const showAddPaymentForm = () => {
+        document.getElementById('paymentFormContainer').style.display = 'block';
+        document.getElementById('loanFormContainer').style.display = 'none';
+        const select = document.getElementById('paymentLoanSelect');
+        select.innerHTML = '<option value="">Seleccionar préstamo</option>';
+        loans.forEach((loan, idx) => {
+            if(loan.remainingDebt > 0) {
+                select.innerHTML += `<option value="${idx}">${loan.name} - Deuda: ${formatQ(loan.remainingDebt)}</option>`;
+            }
+        });
+    };
+    
+    const hideLoanForm = () => {
+        document.getElementById('loanFormContainer').style.display = 'none';
+        document.getElementById('loanName').value = '';
+        document.getElementById('loanAmount').value = '';
+        document.getElementById('loanInterest').value = '';
+        document.getElementById('loanDate').value = '';
+    };
+    
+    const hidePaymentForm = () => {
+        document.getElementById('paymentFormContainer').style.display = 'none';
+        document.getElementById('paymentAmountLoan').value = '';
+        document.getElementById('paymentDateLoan').value = '';
+    };
+    
+    const addLoan = () => {
+        let name = document.getElementById('loanName').value;
+        let amount = parseFloat(document.getElementById('loanAmount').value);
+        let interest = parseFloat(document.getElementById('loanInterest').value) || 0;
+        let date = document.getElementById('loanDate').value || new Date().toISOString().slice(0,10);
+        
+        if(!name || isNaN(amount) || amount <= 0) { alert("❌ Datos válidos"); return; }
+        
+        loans.push({
+            id: Date.now(), name: name, originalAmount: amount, remainingDebt: amount,
+            interest: interest, startDate: date, payments: []
+        });
+        
+        saveAll();
+        renderAll();
+        hideLoanForm();
+        alert("✅ Préstamo registrado");
+    };
+    
+    const addLoanPayment = () => {
+        let loanIdx = document.getElementById('paymentLoanSelect').value;
+        let amount = parseFloat(document.getElementById('paymentAmountLoan').value);
+        let date = document.getElementById('paymentDateLoan').value || new Date().toISOString().slice(0,10);
+        
+        if(loanIdx === "") { alert("❌ Selecciona un préstamo"); return; }
+        if(isNaN(amount) || amount <= 0) { alert("❌ Monto válido"); return; }
+        
+        let loan = loans[loanIdx];
+        if(amount > loan.remainingDebt && !confirm(`Abono mayor a deuda. ¿Continuar?`)) return;
+        
+        loan.payments.push({ id: Date.now(), amount: amount, date: date, remainingAfter: Math.max(0, loan.remainingDebt - amount) });
+        loan.remainingDebt = Math.max(0, loan.remainingDebt - amount);
+        
+        movements.push({
+            id: Date.now(), entity: 'clinica', type: 'expense', category: 'pago_prestamo',
+            subcategory: `Abono a ${loan.name}`, amount: amount, paymentMethod: 'efectivo', date: date
+        });
+        
+        saveAll();
+        renderAll();
+        hidePaymentForm();
+        alert("✅ Abono registrado");
+    };
+    
+    // ============ BANCOS ============
+    const showAddBankForm = () => { document.getElementById('bankFormContainer').style.display = 'block'; };
+    const hideBankForm = () => {
+        document.getElementById('bankFormContainer').style.display = 'none';
+        document.getElementById('bankName').value = '';
+        document.getElementById('bankAccountNumber').value = '';
+        document.getElementById('bankInitialBalance').value = '';
+    };
+    
+    const addBankAccount = () => {
+        let name = document.getElementById('bankName').value;
+        let accountNumber = document.getElementById('bankAccountNumber').value;
+        let balance = parseFloat(document.getElementById('bankInitialBalance').value) || 0;
+        
+        if(!name) { alert("❌ Ingresa el nombre del banco"); return; }
+        
+        bankAccounts.push({ id: Date.now(), name: name, accountNumber: accountNumber, balance: balance });
+        saveAll();
+        renderAll();
+        hideBankForm();
+        alert("✅ Cuenta bancaria agregada");
+    };
+    
+    const editBankBalance = (idx) => {
+        let newBalance = parseFloat(prompt("Nuevo saldo:", bankAccounts[idx].balance));
+        if(!isNaN(newBalance)) {
+            bankAccounts[idx].balance = newBalance;
+            saveAll();
+            renderAll();
+        }
+    };
+    
+    const deleteBankAccount = (idx) => {
+        if(confirm(`¿Eliminar ${bankAccounts[idx].name}?`)) {
+            bankAccounts.splice(idx, 1);
+            saveAll();
+            renderAll();
+        }
+    };
+    
+    // ============ TARJETAS ADICIONALES ============
+    const addCustomCard = () => {
+        let name = document.getElementById('newCardName').value;
+        let cutoff = parseInt(document.getElementById('newCardCutoff').value);
+        let payment = parseInt(document.getElementById('newCardPayment').value);
+        
+        if(!name) { alert("❌ Nombre de la tarjeta"); return; }
+        if(isNaN(cutoff) || cutoff < 1 || cutoff > 31) { alert("❌ Día de corte válido"); return; }
+        if(isNaN(payment) || payment < 1 || payment > 31) { alert("❌ Día de pago válido"); return; }
+        
+        const cardKey = `custom_${Date.now()}`;
+        customCards.push({ key: cardKey, name: name, cutoffDate: cutoff, paymentDueDate: payment, registeredDebt: 0, realDebt: 0, difference: 0 });
+        cards[cardKey] = { name: name, cutoffDate: cutoff, paymentDueDate: payment, registeredDebt: 0, realDebt: 0, difference: 0 };
+        
+        saveAll();
+        renderAll();
+        document.getElementById('newCardName').value = '';
+        document.getElementById('newCardCutoff').value = '';
+        document.getElementById('newCardPayment').value = '';
+        alert("✅ Tarjeta agregada");
+    };
+    
+    const editCustomCardDates = (idx) => {
+        let newCutoff = parseInt(prompt("Nueva fecha de corte:", customCards[idx].cutoffDate));
+        let newPayment = parseInt(prompt("Nueva fecha de pago:", customCards[idx].paymentDueDate));
+        if(!isNaN(newCutoff) && !isNaN(newPayment)) {
+            customCards[idx].cutoffDate = newCutoff;
+            customCards[idx].paymentDueDate = newPayment;
+            const cardKey = customCards[idx].key;
+            if(cards[cardKey]) {
+                cards[cardKey].cutoffDate = newCutoff;
+                cards[cardKey].paymentDueDate = newPayment;
+            }
+            saveAll();
+            renderAll();
+        }
+    };
+    
+    const deleteCustomCard = (idx) => {
+        if(confirm(`¿Eliminar ${customCards[idx].name}?`)) {
+            const cardKey = customCards[idx].key;
+            delete cards[cardKey];
+            customCards.splice(idx, 1);
+            saveAll();
+            renderAll();
+        }
+    };
+    
+    // ============ BACKUP ============
+    const exportBackup = () => {
+        const backupData = { version: "1.0", fecha: new Date().toISOString(), movements: movements, cards: cards, budgets: budgets, fixedExpenses: fixedExpenses, loans: loans, bankAccounts: bankAccounts, customCards: customCards };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `taddaeus_backup_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        alert("✅ Backup descargado");
+    };
+    
+    const importBackup = () => {
+        const file = document.getElementById('importFile').files[0];
+        if(!file) { alert("❌ Selecciona un archivo"); return; }
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if(data.movements) movements = data.movements;
+                if(data.cards) cards = data.cards;
+                if(data.budgets) budgets = data.budgets;
+                if(data.fixedExpenses) fixedExpenses = data.fixedExpenses;
+                if(data.loans) loans = data.loans;
+                if(data.bankAccounts) bankAccounts = data.bankAccounts;
+                if(data.customCards) customCards = data.customCards;
+                saveAll();
+                renderAll();
+                alert("✅ Backup restaurado");
+            } catch(error) { alert("❌ Archivo inválido"); }
+        };
+        reader.readAsText(file);
+    };
+    
+    // ============ RENDER ============
+    const renderAll = () => {
+        updateCardDebts();
+        
+        let clinica = getMovementsByMonth(currentMonth, 'clinica');
+        let sara = getMovementsByMonth(currentMonth, 'sara');
+        let total = getMovementsByMonth(currentMonth, 'all');
+        
+        let clinicaBalance = calculateTotal(clinica.filter(m => m.type === 'income')) - calculateTotal(clinica.filter(m => m.type === 'expense'));
+        let saraBalance = calculateTotal(sara.filter(m => m.type === 'income')) - calculateTotal(sara.filter(m => m.type === 'expense'));
+        let efectivo = calculateTotal(total.filter(m => m.paymentMethod === 'efectivo' && m.type === 'income')) - calculateTotal(total.filter(m => m.paymentMethod === 'efectivo' && m.type === 'expense'));
+        let deudaTotal = Object.values(cards).reduce((sum, card) => sum + (card.registeredDebt || 0), 0);
+        
+        document.getElementById('summaryCards').innerHTML = `
+            <div class="card"><h3>🏥 Clínica</h3><div class="amount">${clinicaBalance.toFixed(2)}</div></div>
+            <div class="card"><h3>👩‍⚕️ Sara</h3><div class="amount">${saraBalance.toFixed(2)}</div></div>
+            <div class="card"><h3>💵 Efectivo</h3><div class="amount">${efectivo.toFixed(2)}</div></div>
+            <div class="card"><h3>💳 Deuda</h3><div class="amount">${deudaTotal.toFixed(2)}</div></div>
+        `;
+        
+        // Tarjetas
+        let cardsHtml = '';
+        for(let [key, card] of Object.entries(cards)) {
+            let diff = (card.realDebt || 0) - (card.registeredDebt || 0);
+            cardsHtml += `<div class="card-config">
+                <strong>💳 ${card.name}</strong><br>
+                📝 Registrado: ${formatQ(card.registeredDebt || 0)}<br>
+                🏦 Real: ${card.realDebt ? formatQ(card.realDebt) : 'No ingresado'}<br>
+                📅 Corte: día ${card.cutoffDate} | Pago: día ${card.paymentDueDate}<br>
+                ${diff !== 0 ? `<div class="difference-box">⚠️ Diferencia: ${formatQ(Math.abs(diff))}</div>` : '<div>✅ Cuadrada</div>'}
+                <button onclick="setRealDebt('${key}')" class="btn-gold">📥 Ingresar Saldo Real</button>
+                <button onclick="editCardDates('${key}')">📅 Editar Fechas</button>
+            </div>`;
+        }
+        document.getElementById('cardsConfig').innerHTML = cardsHtml;
+        
+        let cardSelect = document.getElementById('cardToPay');
+        if(cardSelect) {
+            cardSelect.innerHTML = '';
+            for(let [key, card] of Object.entries(cards)) {
+                cardSelect.innerHTML += `<option value="${key}">${card.name} - Deuda: ${formatQ(card.registeredDebt || 0)}</option>`;
+            }
+        }
+        
+        // Presupuesto
+        let categories = ['servicios', 'comida', 'transporte', 'entretenimiento', 'salud', 'educacion', 'insumos', 'renta', 'nomina', 'publicidad', 'servicios_basicos', 'equipo'];
+        let budgetHtml = '<div class="form-grid">';
+        categories.forEach(cat => {
+            budgetHtml += `<div><label>${cat}</label><input type="number" class="budget-input" data-cat="${cat}" value="${budgets[cat] || 0}" step="50"></div>`;
+        });
+        budgetHtml += '</div>';
+        document.getElementById('budgetList').innerHTML = budgetHtml;
+        checkBudgetAlerts();
+        
+        renderFixedExpenses();
+        
+        // Préstamos
+        let loansHtml = '';
+        loans.forEach(loan => {
+            let paid = loan.originalAmount - loan.remainingDebt;
+            let percent = (paid / loan.originalAmount) * 100;
+            loansHtml += `<div class="card-config">
+                <strong>🏦 ${loan.name}</strong><br>
+                Original: ${formatQ(loan.originalAmount)} | Restante: ${formatQ(loan.remainingDebt)}<br>
+                Pagado: ${formatQ(paid)} (${percent.toFixed(1)}%)<br>
+                <progress value="${paid}" max="${loan.originalAmount}"></progress>
+            </div>`;
+        });
+        document.getElementById('loansList').innerHTML = loansHtml || '<div class="info-box">No hay préstamos</div>';
+        
+        let paymentsHtml = '';
+        loans.forEach(loan => {
+            loan.payments.forEach(p => {
+                paymentsHtml += `<div style="background:#F5F0E8; padding:10px; margin-bottom:8px; border-radius:8px;">
+                    <strong>${loan.name}</strong> - Abono: ${formatQ(p.amount)} - ${p.date}
+                </div>`;
+            });
+        });
+        document.getElementById('loanPaymentsList').innerHTML = paymentsHtml || '<div class="info-box">No hay abonos</div>';
+        
+        // Bancos
+        let banksHtml = '<div class="form-grid">';
+        bankAccounts.forEach((bank, idx) => {
+            banksHtml += `<div class="card-config">
+                <strong>🏛️ ${bank.name}</strong><br>
+                ${bank.accountNumber ? `Cuenta: ${bank.accountNumber}<br>` : ''}
+                Saldo: ${formatQ(bank.balance)}<br>
+                <button onclick="editBankBalance(${idx})" class="btn-gold">✏️ Editar</button>
+                <button onclick="deleteBankAccount(${idx})" class="btn-danger">🗑️</button>
+            </div>`;
+        });
+        banksHtml += '</div>';
+        document.getElementById('banksList').innerHTML = banksHtml || '<div class="info-box">No hay cuentas bancarias</div>';
+        
+        // Tarjetas adicionales
+        let customCardsHtml = '';
+        customCards.forEach((card, idx) => {
+            customCardsHtml += `<div class="card-config">
+                <strong>💳 ${card.name}</strong><br>
+                📅 Corte: día ${card.cutoffDate} | Pago: día ${card.paymentDueDate}<br>
+                <button onclick="editCustomCardDates(${idx})" class="btn-gold">📅 Editar</button>
+                <button onclick="deleteCustomCard(${idx})" class="btn-danger">🗑️</button>
+            </div>`;
+        });
+        document.getElementById('customCardsList').innerHTML = customCardsHtml || '<div class="info-box">No hay tarjetas adicionales</div>';
+        
+        if(document.getElementById('history').style.display !== 'none') renderHistory();
+        updateReports();
+    };
+    
+    const renderFixedExpenses = () => {
+        let html = '<div id="fixedContainer">';
+        fixedExpenses.forEach((exp, idx) => {
+            html += `<div class="fixed-row" style="margin-bottom:10px; display:flex; gap:10px; flex-wrap:wrap;">
+                <input class="fixed-name" value="${exp.name.replace(/"/g, '&quot;')}" placeholder="Nombre" style="flex:2">
+                <input class="fixed-amount" type="number" value="${exp.amount}" placeholder="Monto" step="10" style="flex:1">
+                <select class="fixed-entity" style="flex:1">
+                    <option ${exp.entity === 'clinica' ? 'selected' : ''} value="clinica">🏥 Clínica</option>
+                    <option ${exp.entity === 'sara' ? 'selected' : ''} value="sara">👩‍⚕️ Sara</option>
+                </select>
+                <button onclick="removeFixedExpense(${idx})" class="btn-danger">❌</button>
+            </div>`;
+        });
+        html += `<button onclick="addFixedExpenseRow()" class="btn-gold">+ Agregar</button></div>`;
+        document.getElementById('fixedExpensesList').innerHTML = html;
+    };
+    
+    // ============ UTILITIES ============
+    const openTab = (evt, tabName) => {
+        document.querySelectorAll('.tabcontent').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.tablinks').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabName).style.display = 'block';
+        evt.currentTarget.classList.add('active');
+        if(tabName === 'history') renderHistory();
+        if(tabName === 'reports') updateReports();
+    };
+    
+    // ============ INIT ============
+    loadData();
+    setInterval(() => saveAll(), 10000);
+    
+    // Exponer funciones
+    window.addMovement = addMovement;
+    window.deleteMovement = deleteMovement;
+    window.editMovement = editMovement;
+    window.setRealDebt = setRealDebt;
+    window.editCardDates = editCardDates;
+    window.recordPayment = recordPayment;
+    window.saveBudgets = saveBudgets;
+    window.saveFixedExpenses = saveFixedExpenses;
+    window.applyFixedExpenses = applyFixedExpenses;
+    window.addFixedExpenseRow = addFixedExpenseRow;
+    window.removeFixedExpense = removeFixedExpense;
+    window.updateReports = updateReports;
+    window.renderHistory = renderHistory;
+    window.exportToCSV = exportToCSV;
+    window.exportBackup = exportBackup;
+    window.importBackup = importBackup;
+    window.openTab = openTab;
+    window.showAddLoanForm = showAddLoanForm;
+    window.showAddPaymentForm = showAddPaymentForm;
+    window.hideLoanForm = hideLoanForm;
+    window.hidePaymentForm = hidePaymentForm;
+    window.addLoan = addLoan;
+    window.addLoanPayment = addLoanPayment;
+    window.showAddBankForm = showAddBankForm;
+    window.hideBankForm = hideBankForm;
+    window.addBankAccount = addBankAccount;
+    window.editBankBalance = editBankBalance;
+    window.deleteBankAccount = deleteBankAccount;
+    window.addCustomCard = addCustomCard;
+    window.editCustomCardDates = editCustomCardDates;
+    window.deleteCustomCard = deleteCustomCard;
+</script>
+</body>
+</html>
