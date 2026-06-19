@@ -303,6 +303,47 @@
             height: 12px;
             border-radius: 10px;
         }
+
+        /* Estilos para el modal de detalles de préstamo */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #5B3A7A;
+            margin-bottom: 15px;
+        }
+
+        .modal-content .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #E8E0D5;
+        }
+
+        .modal-content .payment-item:last-child {
+            border-bottom: none;
+        }
     </style>
 </head>
 <body>
@@ -479,13 +520,14 @@
                 <button onclick="showAddPaymentForm()" class="btn-success">💰 Hacer Abono</button>
             </div>
             <div id="loanFormContainer" style="display:none; background:#F5F0E8; padding:20px; border-radius:15px; margin-bottom:20px;">
+                <h3 id="loanFormTitle" style="color:#5B3A7A; margin-bottom:15px;">➕ Nuevo Préstamo</h3>
                 <div class="form-grid">
-                    <input type="text" id="loanName" placeholder="Nombre">
+                    <input type="text" id="loanName" placeholder="Nombre del préstamo">
                     <input type="number" id="loanAmount" placeholder="Monto total" step="0.01">
-                    <input type="number" id="loanInterest" placeholder="Interés %" step="0.01">
+                    <input type="number" id="loanInterest" placeholder="Interés % (opcional)" step="0.01">
                     <input type="date" id="loanDate">
-                    <button onclick="addLoan()" class="btn-success">✅ Guardar</button>
-                    <button onclick="hideLoanForm()" class="btn-danger">❌</button>
+                    <button onclick="addLoan()" id="saveLoanBtn" class="btn-success" data-edit-index="">✅ Guardar</button>
+                    <button onclick="hideLoanForm()" class="btn-danger">❌ Cancelar</button>
                 </div>
             </div>
             <div id="paymentFormContainer" style="display:none; background:#F5F0E8; padding:20px; border-radius:15px; margin-bottom:20px;">
@@ -1050,13 +1092,222 @@
         link.click();
     };
     
-    // ============ PRÉSTAMOS ============
-    const showAddLoanForm = () => { document.getElementById('loanFormContainer').style.display='block'; document.getElementById('paymentFormContainer').style.display='none'; };
-    const showAddPaymentForm = () => { document.getElementById('paymentFormContainer').style.display='block'; document.getElementById('loanFormContainer').style.display='none'; let s=document.getElementById('paymentLoanSelect'); s.innerHTML='<option value="">Seleccionar</option>'; loans.forEach((l,i)=>s.innerHTML+=`<option value="${i}">${l.name} - ${formatQ(l.remainingDebt)}</option>`); };
-    const hideLoanForm = () => { document.getElementById('loanFormContainer').style.display='none'; };
+    // ============ PRÉSTAMOS - FUNCIONES MODIFICADAS ============
+    const showAddLoanForm = () => { 
+        document.getElementById('loanFormContainer').style.display='block'; 
+        document.getElementById('paymentFormContainer').style.display='none';
+        // Limpiar el formulario para nuevo préstamo
+        document.getElementById('loanFormTitle').textContent = '➕ Nuevo Préstamo';
+        document.getElementById('loanName').value = '';
+        document.getElementById('loanAmount').value = '';
+        document.getElementById('loanInterest').value = '';
+        document.getElementById('loanDate').value = '';
+        document.getElementById('saveLoanBtn').textContent = '✅ Guardar';
+        document.getElementById('saveLoanBtn').dataset.editIndex = '';
+    };
+
+    const showEditLoanForm = (index) => {
+        const loan = loans[index];
+        if (!loan) return;
+        
+        document.getElementById('loanFormContainer').style.display='block'; 
+        document.getElementById('paymentFormContainer').style.display='none';
+        document.getElementById('loanFormTitle').textContent = '✏️ Editar Préstamo';
+        document.getElementById('loanName').value = loan.name;
+        document.getElementById('loanAmount').value = loan.originalAmount;
+        document.getElementById('loanInterest').value = loan.interest || 0;
+        document.getElementById('loanDate').value = loan.date || '';
+        document.getElementById('saveLoanBtn').textContent = '💾 Actualizar';
+        document.getElementById('saveLoanBtn').dataset.editIndex = index;
+    };
+
+    const addLoan = () => { 
+        let name = document.getElementById('loanName').value.trim();
+        let amount = parseFloat(document.getElementById('loanAmount').value);
+        let interest = parseFloat(document.getElementById('loanInterest').value) || 0;
+        let date = document.getElementById('loanDate').value || new Date().toISOString().slice(0,10);
+        const editIndex = document.getElementById('saveLoanBtn').dataset.editIndex;
+        
+        if(!name || isNaN(amount) || amount <= 0) { 
+            alert("❌ Ingresa un nombre y monto válido"); 
+            return; 
+        }
+        
+        if (editIndex !== '' && editIndex !== undefined) {
+            // Modo edición
+            const index = parseInt(editIndex);
+            const oldLoan = loans[index];
+            const amountDifference = amount - oldLoan.originalAmount;
+            
+            // Actualizar datos del préstamo
+            loans[index].name = name;
+            loans[index].originalAmount = amount;
+            loans[index].interest = interest;
+            loans[index].date = date;
+            
+            // Si el nuevo monto es mayor, aumentar la deuda restante
+            if (amountDifference > 0) {
+                loans[index].remainingDebt += amountDifference;
+            } else if (amountDifference < 0) {
+                // Si el nuevo monto es menor, ajustar la deuda restante pero sin bajar de 0
+                loans[index].remainingDebt = Math.max(0, loans[index].remainingDebt + amountDifference);
+            }
+            
+            alert("✅ Préstamo actualizado exitosamente");
+        } else {
+            // Modo nuevo
+            loans.push({ 
+                id: Date.now(), 
+                name, 
+                originalAmount: amount, 
+                remainingDebt: amount,
+                interest: interest,
+                date: date,
+                payments: [] 
+            });
+            alert("✅ Préstamo registrado");
+        }
+        
+        saveAll();
+        renderAll();
+        hideLoanForm();
+    };
+
+    const deleteLoan = (index) => {
+        if(confirm(`¿Eliminar el préstamo "${loans[index].name}" y todos sus abonos?`)) {
+            loans.splice(index, 1);
+            saveAll();
+            renderAll();
+            alert("✅ Préstamo eliminado");
+        }
+    };
+
+    // Función para ver detalles del préstamo y sus pagos
+    const viewLoanDetails = (index) => {
+        const loan = loans[index];
+        if (!loan) return;
+        
+        let paymentsHtml = '';
+        if (loan.payments && loan.payments.length > 0) {
+            loan.payments.forEach((p, i) => {
+                paymentsHtml += `<div class="payment-item">
+                    <span>${i+1}. ${formatQ(p.amount)} - ${p.date}</span>
+                    <button onclick="deletePayment(${index}, ${i})" class="btn-sm btn-danger">🗑️</button>
+                </div>`;
+            });
+        } else {
+            paymentsHtml = '<p style="color:#888;">No hay abonos registrados</p>';
+        }
+        
+        const totalPaid = loan.originalAmount - loan.remainingDebt;
+        const percent = loan.originalAmount > 0 ? (totalPaid / loan.originalAmount) * 100 : 0;
+        
+        // Crear un modal simple para mostrar detalles
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <h2>📋 ${loan.name}</h2>
+                <div style="margin-bottom:15px;">
+                    <p><strong>Monto original:</strong> ${formatQ(loan.originalAmount)}</p>
+                    <p><strong>Deuda restante:</strong> ${formatQ(loan.remainingDebt)}</p>
+                    <p><strong>Total pagado:</strong> ${formatQ(totalPaid)} (${percent.toFixed(1)}%)</p>
+                    ${loan.interest ? `<p><strong>Interés:</strong> ${loan.interest}%</p>` : ''}
+                    ${loan.date ? `<p><strong>Fecha:</strong> ${loan.date}</p>` : ''}
+                    <progress value="${totalPaid}" max="${loan.originalAmount}" style="width:100%; height:12px; border-radius:10px;"></progress>
+                </div>
+                <h3 style="color:#5B3A7A; margin:15px 0;">📜 Historial de Abonos</h3>
+                <div style="max-height:200px; overflow-y:auto;">
+                    ${paymentsHtml}
+                </div>
+                <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <button onclick="closeModal(this)" class="btn-gold">Cerrar</button>
+                    <button onclick="showAddPaymentFormFromDetail(${index})" class="btn-success">💰 Nuevo Abono</button>
+                    <button onclick="deleteLoanFromDetail(${index})" class="btn-danger">🗑️ Eliminar Préstamo</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        // Cerrar al hacer clic fuera
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.remove();
+        });
+    };
+
+    // Función para cerrar el modal
+    const closeModal = (btn) => {
+        const modal = btn.closest('.modal-overlay');
+        if (modal) modal.remove();
+    };
+
+    // Función para eliminar un abono específico
+    const deletePayment = (loanIndex, paymentIndex) => {
+        if(confirm(`¿Eliminar este abono?`)) {
+            const payment = loans[loanIndex].payments[paymentIndex];
+            loans[loanIndex].remainingDebt += payment.amount;
+            loans[loanIndex].payments.splice(paymentIndex, 1);
+            saveAll();
+            renderAll();
+            alert("✅ Abono eliminado");
+            // Cerrar modal y abrir de nuevo para actualizar
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) modal.remove();
+            viewLoanDetails(loanIndex);
+        }
+    };
+
+    // Función para abrir el formulario de abono desde el detalle
+    const showAddPaymentFormFromDetail = (index) => {
+        const modal = document.querySelector('.modal-overlay');
+        if (modal) modal.remove();
+        showAddPaymentForm();
+        document.getElementById('paymentLoanSelect').value = index;
+    };
+
+    // Función para eliminar préstamo desde el detalle
+    const deleteLoanFromDetail = (index) => {
+        const modal = document.querySelector('.modal-overlay');
+        if (modal) modal.remove();
+        deleteLoan(index);
+    };
+    
+    const showAddPaymentForm = () => { 
+        document.getElementById('paymentFormContainer').style.display='block'; 
+        document.getElementById('loanFormContainer').style.display='none';
+        let s=document.getElementById('paymentLoanSelect'); 
+        s.innerHTML='<option value="">Seleccionar</option>'; 
+        loans.forEach((l,i)=>s.innerHTML+=`<option value="${i}">${l.name} - ${formatQ(l.remainingDebt)}</option>`); 
+    };
+    
+    const hideLoanForm = () => { 
+        document.getElementById('loanFormContainer').style.display='none';
+        document.getElementById('loanFormTitle').textContent = '➕ Nuevo Préstamo';
+        document.getElementById('saveLoanBtn').dataset.editIndex = '';
+    };
+    
     const hidePaymentForm = () => { document.getElementById('paymentFormContainer').style.display='none'; };
-    const addLoan = () => { let name=document.getElementById('loanName').value, amount=parseFloat(document.getElementById('loanAmount').value); if(!name || isNaN(amount)) { alert("Datos válidos"); return; } loans.push({ id:Date.now(), name, originalAmount:amount, remainingDebt:amount, payments:[] }); saveAll(); renderAll(); hideLoanForm(); alert("✅ Préstamo registrado"); };
-    const addLoanPayment = () => { let idx=document.getElementById('paymentLoanSelect').value, amount=parseFloat(document.getElementById('paymentAmountLoan').value); if(idx==="" || isNaN(amount)) { alert("Selecciona préstamo y monto"); return; } loans[idx].remainingDebt=Math.max(0,loans[idx].remainingDebt-amount); loans[idx].payments.push({ amount, date:document.getElementById('paymentDateLoan').value||new Date().toISOString().slice(0,10) }); saveAll(); renderAll(); hidePaymentForm(); alert("✅ Abono registrado"); };
+    
+    const addLoanPayment = () => { 
+        let idx=document.getElementById('paymentLoanSelect').value;
+        let amount=parseFloat(document.getElementById('paymentAmountLoan').value);
+        let date = document.getElementById('paymentDateLoan').value || new Date().toISOString().slice(0,10);
+        if(idx==="" || isNaN(amount) || amount <= 0) { 
+            alert("❌ Selecciona un préstamo y un monto válido"); 
+            return; 
+        }
+        if(loans[idx].remainingDebt < amount) { 
+            alert(`❌ La deuda restante es ${formatQ(loans[idx].remainingDebt)}, no puedes pagar más de eso`); 
+            return; 
+        }
+        loans[idx].remainingDebt = Math.max(0, loans[idx].remainingDebt - amount);
+        loans[idx].payments.push({ amount, date });
+        saveAll();
+        renderAll();
+        hidePaymentForm();
+        document.getElementById('paymentAmountLoan').value = '';
+        document.getElementById('paymentDateLoan').value = '';
+        alert("✅ Abono registrado");
+    };
     
     // ============ BACKUP ============
     const exportBackup = () => {
@@ -1150,16 +1401,25 @@
         bankAccounts.forEach((b,i)=>banksHtml+=`<div class="card-config"><strong>🏛️ ${b.name}</strong><br>Saldo: ${formatQ(b.balance)}<br><button onclick="editBankBalance(${i})" class="btn-sm" style="background:#5B3A7A;">✏️ Editar</button> <button onclick="deleteBankAccount(${i})" class="btn-sm btn-danger">🗑️</button></div>`);
         document.getElementById('banksList').innerHTML = banksHtml || '<div class="info-box">No hay cuentas bancarias</div>';
         
-        // Préstamos
+        // Préstamos - VERSIÓN MODIFICADA CON MÁS OPCIONES
         let loansHtml = '';
-        loans.forEach(loan => {
+        loans.forEach((loan, index) => {
             let paid = loan.originalAmount - loan.remainingDebt;
-            let percent = (paid / loan.originalAmount) * 100;
+            let percent = loan.originalAmount > 0 ? (paid / loan.originalAmount) * 100 : 0;
             loansHtml += `<div class="card-config">
-                <strong>🏦 ${loan.name}</strong><br>
-                Original: ${formatQ(loan.originalAmount)} | Restante: ${formatQ(loan.remainingDebt)}<br>
-                Pagado: ${formatQ(paid)} (${percent.toFixed(1)}%)<br>
-                <progress value="${paid}" max="${loan.originalAmount}"></progress>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <strong>🏦 ${loan.name}</strong><br>
+                        <span style="font-size:14px; color:#666;">Original: ${formatQ(loan.originalAmount)} | Restante: ${formatQ(loan.remainingDebt)}</span><br>
+                        <span style="font-size:12px; color:#888;">Pagado: ${formatQ(paid)} (${percent.toFixed(1)}%)</span>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button onclick="viewLoanDetails(${index})" class="btn-sm" style="background:#17A2B8; color:white;">📋 Detalles</button>
+                        <button onclick="showEditLoanForm(${index})" class="btn-sm" style="background:#5B3A7A;">✏️ Editar</button>
+                        <button onclick="deleteLoan(${index})" class="btn-sm btn-danger">🗑️</button>
+                    </div>
+                </div>
+                <progress value="${paid}" max="${loan.originalAmount}" style="width:100%; height:8px; border-radius:10px; margin-top:8px;"></progress>
             </div>`;
         });
         document.getElementById('loansList').innerHTML = loansHtml || '<div class="info-box">No hay préstamos</div>';
@@ -1234,11 +1494,18 @@
     window.importBackup = importBackup;
     window.openTab = openTab;
     window.showAddLoanForm = showAddLoanForm;
+    window.showEditLoanForm = showEditLoanForm;
     window.showAddPaymentForm = showAddPaymentForm;
     window.hideLoanForm = hideLoanForm;
     window.hidePaymentForm = hidePaymentForm;
     window.addLoan = addLoan;
     window.addLoanPayment = addLoanPayment;
+    window.viewLoanDetails = viewLoanDetails;
+    window.deleteLoan = deleteLoan;
+    window.deletePayment = deletePayment;
+    window.showAddPaymentFormFromDetail = showAddPaymentFormFromDetail;
+    window.deleteLoanFromDetail = deleteLoanFromDetail;
+    window.closeModal = closeModal;
     
     loadData();
     setInterval(saveAll, 10000);
